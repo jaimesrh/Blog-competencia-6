@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Máquina de Turing — Blog De Jaime</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #f5f0e8;
+    --aged: #e8dfc8;
+    --accent: #c0392b;
+    --accent2: #2c7873;
+    --gold: #b8860b;
+    --muted: #6b5e4e;
+    --rule: #c8b89a;
+    --code-bg: #2b2118;
+    --code-text: #e8d5b0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.75;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(184,134,11,0.05) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 28px,
+      rgba(255,255,255,0.03) 28px,
+      rgba(255,255,255,0.03) 29px
+    );
+  }
+  .header-top {
+    border-bottom: 2px solid var(--gold);
+    padding: 12px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--rule);
+    position: relative;
+  }
+  .blog-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-main {
+    padding: 60px 60px 50px;
+    position: relative;
+  }
+  .category-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--paper);
+    max-width: 800px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+  .header-meta {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--rule);
+  }
+  .header-meta span { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+  .header-intro {
+    max-width: 680px;
+    margin-top: 24px;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: #b8a890;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ── DECORATIVE RULE ── */
+  .ornament {
+    text-align: center;
+    margin: 48px 0;
+    color: var(--gold);
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+  }
+  .ornament::before, .ornament::after {
+    content: '';
+    display: inline-block;
+    width: 80px;
+    height: 1px;
+    background: var(--gold);
+    vertical-align: middle;
+    margin: 0 16px;
+    opacity: 0.6;
+  }
+
+  /* ── ARTICLE BODY ── */
+  article {
+    padding: 70px 0;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 56px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--rule);
+    position: relative;
+  }
+  h2::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin: 36px 0 14px;
+    font-style: italic;
+  }
+
+  p { margin-bottom: 1.4em; }
+
+  /* Primera letra decorativa */
+  .drop-cap::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 5.5rem;
+    font-weight: 900;
+    float: left;
+    line-height: 0.75;
+    margin: 8px 14px 0 0;
+    color: var(--accent);
+    padding: 4px 8px;
+    border: 3px solid var(--accent);
+  }
+
+  /* ── FIGURA / DIAGRAMA ── */
+  .diagram-wrap {
+    margin: 48px 0;
+    background: var(--ink);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 8px 8px 0 var(--rule);
+  }
+  .diagram-label {
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+  }
+  .diagram-svg-wrap {
+    padding: 32px;
+  }
+  .diagram-svg-wrap svg { width: 100%; height: auto; }
+  figcaption {
+    background: #11100d;
+    color: #7a6e5f;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 10px 16px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── CINTA ANIMADA ── */
+  .tape-container {
+    margin: 48px 0;
+    background: var(--ink);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 8px 8px 0 var(--rule);
+  }
+  .tape-title {
+    background: var(--accent2);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tape-inner { padding: 28px 24px; }
+  .tape-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--rule);
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+  }
+  .tape-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .cell {
+    min-width: 44px;
+    height: 44px;
+    border: 1px solid #3a3020;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--code-text);
+    background: #1e1810;
+    flex-shrink: 0;
+    transition: background 0.3s, color 0.3s;
+    position: relative;
+  }
+  .cell.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .cell.head::after {
+    content: '▼';
+    position: absolute;
+    top: -22px;
+    font-size: 14px;
+    color: var(--gold);
+  }
+  .tape-controls {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    align-items: center;
+  }
+  .tape-btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tape-btn:hover { background: var(--gold); color: var(--ink); }
+  .tape-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--rule);
+    margin-left: 8px;
+  }
+  .tape-caption {
+    color: #7a6e5f;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 10px 16px;
+    background: #11100d;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── LISTA VIÑETAS ── */
+  ul.blog-list {
+    margin: 20px 0 28px 0;
+    padding: 0;
+    list-style: none;
+  }
+  ul.blog-list li {
+    padding: 8px 0 8px 28px;
+    border-bottom: 1px dashed var(--rule);
+    position: relative;
+    font-size: 1rem;
+  }
+  ul.blog-list li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.55rem;
+    top: 14px;
+  }
+  ul.blog-list li:last-child { border-bottom: none; }
+
+  ol.blog-ol {
+    margin: 20px 0 28px 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: steps;
+  }
+  ol.blog-ol li {
+    counter-increment: steps;
+    padding: 10px 0 10px 48px;
+    border-bottom: 1px dashed var(--rule);
+    position: relative;
+    font-size: 1rem;
+  }
+  ol.blog-ol li::before {
+    content: counter(steps, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    top: 10px;
+  }
+  ol.blog-ol li:last-child { border-bottom: none; }
+
+  /* ── PULLQUOTE ── */
+  blockquote.pullquote {
+    margin: 52px -40px;
+    padding: 40px 60px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1.4;
+    position: relative;
+    border-left: 6px solid var(--accent);
+  }
+  blockquote.pullquote::before {
+    content: '\201C';
+    font-size: 6rem;
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    color: var(--accent);
+    opacity: 0.4;
+    font-family: Georgia, serif;
+  }
+  blockquote.pullquote cite {
+    display: block;
+    margin-top: 16px;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--rule);
+    text-transform: uppercase;
+  }
+
+  /* ── COMPONENTES (PARTES) ── */
+  .components-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 32px 0;
+  }
+  .component-card {
+    background: var(--aged);
+    border: 1px solid var(--rule);
+    padding: 24px;
+    position: relative;
+  }
+  .component-card::before {
+    content: attr(data-n);
+    position: absolute;
+    top: -14px;
+    left: 16px;
+    background: var(--accent);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    letter-spacing: 0.1em;
+  }
+  .component-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+  .component-card p { font-size: 0.9rem; margin: 0; color: var(--muted); line-height: 1.5; }
+
+  /* ── ETIQUETAS ── */
+  .tags-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 40px;
+    align-items: center;
+  }
+  .tag-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .tag {
+    display: inline-block;
+    background: var(--aged);
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    letter-spacing: 0.08em;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+  .tag:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* ── OPINION / CIERRE ── */
+  .opinion-box {
+    background: linear-gradient(135deg, var(--aged) 0%, #ddd2bb 100%);
+    border: 2px solid var(--gold);
+    padding: 40px;
+    margin: 52px 0 36px;
+    position: relative;
+  }
+  .opinion-box::before {
+    content: 'OPINIÓN PERSONAL';
+    position: absolute;
+    top: -12px;
+    left: 24px;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    padding: 3px 12px;
+  }
+  .opinion-box p { margin-bottom: 1em; font-size: 1rem; }
+  .opinion-box p:last-child { margin-bottom: 0; }
+
+  /* ── REFERENCIAS ── */
+  .references {
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 2px solid var(--rule);
+  }
+  .references h2 { font-size: 1.4rem; margin-top: 0; }
+  .references ol {
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: refs;
+  }
+  .references ol li {
+    counter-increment: refs;
+    padding: 12px 0 12px 36px;
+    border-bottom: 1px dashed var(--rule);
+    font-size: 0.9rem;
+    position: relative;
+    color: var(--muted);
+  }
+  .references ol li::before {
+    content: '[' counter(refs) ']';
+    position: absolute;
+    left: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    top: 13px;
+  }
+  .references ol li a {
+    color: var(--accent2);
+    text-decoration: underline;
+    word-break: break-all;
+  }
+  .references ol li a:hover { color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: var(--rule);
+    text-align: center;
+    padding: 40px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    border-top: 3px solid var(--gold);
+  }
+  footer .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  /* ── SEPARADOR SECCION ── */
+  .section-rule {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 60px 0 0;
+    color: var(--rule);
+  }
+  .section-rule::before, .section-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .section-rule span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    .header-main { padding: 40px 24px; }
+    .container { padding: 0 24px; }
+    blockquote.pullquote { margin: 40px -24px; padding: 32px 28px; font-size: 1.2rem; }
+    .components-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Animación entrada */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  header { animation: fadeUp 0.7s ease forwards; }
+  article { animation: fadeUp 0.9s 0.2s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="header-top">
+    <span class="blog-name">Jaime Salvador Rodriguez Hernandez</span>
+    <span>Teoría · Lenguajes Y Automatas · Historia</span>
+  </div>
+  <div class="header-main">
+    <div class="category-tag">Fundamentos de Computación</div>
+    <h1>La <em>Máquina de Turing</em>: el origen de todo lo que computa</h1>
+    <p class="header-intro">
+      Un viaje al modelo matemático que, antes de que existieran los ordenadores, 
+      definió para siempre qué significa <em>calcular</em>.
+    </p>
+    <div class="header-meta">
+      <span><span class="dot"></span> ITSRV</span>
+      <span><span class="dot"></span> Junio 2026</span>
+      <span><span class="dot"></span> Rioverde San Luis potosi</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ ARTICLE ══════════════ -->
+<div class="container">
+<article>
+
+  <!-- Etiquetas -->
+  <div class="tags-section">
+    <span class="tag-label">Etiquetas:</span>
+    <span class="tag">#MáquinaDeTuring</span>
+    <span class="tag">#Computabilidad</span>
+    <span class="tag">#TeoríaDeAutómatas</span>
+    <span class="tag">#HistoriaDeComputación</span>
+    <span class="tag">#AlanTuring</span>
+    <span class="tag">#Algoritmos</span>
+  </div>
+
+  <!-- ── OBJETIVO ── -->
+  <h2>Objetivo de esta entrada</h2>
+  <p class="drop-cap">
+    En esta entrada nos proponemos explorar uno de los conceptos más fundamentales 
+    y elegantes de toda la ciencia de la computación: la <strong>Máquina de Turing</strong>. 
+    Nuestro objetivo es comprender qué es, cómo funciona, cuáles son sus componentes 
+    esenciales y por qué, casi noventa años después de su concepción, sigue siendo 
+    la referencia teórica para determinar qué es —y qué no es— computable.
+  </p>
+  <p>
+    A lo largo del post analizamos el modelo formal, describimos un ejemplo de ejecución 
+    paso a paso con su cinta interactiva, y cerramos con una valoración personal sobre 
+    el impacto de estas ideas en nuestra formación.
+  </p>
+
+  <!-- ── CONTEXTO HISTÓRICO ── -->
+  <div class="section-rule"><span>§ 1 — Contexto histórico</span></div>
+  <h2>¿Quién fue Alan Turing y por qué importa?</h2>
+  <p>
+    Corría el año 1936 cuando el matemático británico <strong>Alan Mathison Turing</strong> 
+    publicó su célebre artículo <em>"On Computable Numbers, with an Application to the 
+    Entscheidungsproblem"</em>. En ese trabajo, Turing respondía al problema de decisión 
+    planteado por David Hilbert: ¿existe un procedimiento mecánico capaz de determinar, 
+    para cualquier enunciado matemático, si es verdadero o falso?
+  </p>
+  <p>
+    La respuesta fue negativa, y para demostrarla Turing construyó un modelo abstracto 
+    de máquina que formalizaba, por primera vez, la noción de <em>algoritmo</em>. 
+    Ese modelo se conoce hoy como la Máquina de Turing.
+  </p>
+
+  <blockquote class="pullquote">
+    "Podemos comparar a un hombre en el proceso de calcular con una máquina que solo 
+    es consciente de los símbolos en la casilla en la que actúa."
+    <cite>— Alan Turing, 1936</cite>
+  </blockquote>
+
+  <!-- ── QUÉ ES ── -->
+  <div class="section-rule"><span>§ 2 — Qué es</span></div>
+  <h2>¿Qué es una Máquina de Turing?</h2>
+  <p>
+    Una Máquina de Turing es un <strong>modelo matemático abstracto de computación</strong>. 
+    No es una máquina física: es una construcción teórica que nos permite razonar sobre 
+    qué problemas pueden resolverse mediante pasos mecánicos bien definidos.
+  </p>
+  <p>
+    Podemos imaginarla como un mecanismo formado por una <em>cinta infinita</em> dividida 
+    en celdas, un <em>cabezal lector/escritor</em> que se desplaza por dicha cinta, y 
+    un <em>control de estados</em> que decide, en cada momento, qué hacer.
+  </p>
+
+  <!-- Diagrama SVG -->
+  <figure class="diagram-wrap">
+    <div class="diagram-label">Fig. 01 — Esquema conceptual de la Máquina de Turing</div>
+    <div class="diagram-svg-wrap">
+      <svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono', monospace">
+        <!-- Cinta -->
+        <g>
+          <text x="30" y="60" fill="#b8a890" font-size="11" letter-spacing="1">CINTA (infinita en ambas direcciones)</text>
+          <!-- celdas -->
+          <g transform="translate(30, 72)">
+            <rect width="56" height="56" fill="#11100d" stroke="#3a3020"/>
+            <text x="28" y="36" text-anchor="middle" fill="#4a4030" font-size="20">…</text>
+          </g>
+          <g transform="translate(88, 72)">
+            <rect width="56" height="56" fill="#1e1810" stroke="#3a3020"/>
+            <text x="28" y="38" text-anchor="middle" fill="#e8d5b0" font-size="22" font-weight="700">1</text>
+          </g>
+          <g transform="translate(146, 72)">
+            <rect width="56" height="56" fill="#1e1810" stroke="#3a3020"/>
+            <text x="28" y="38" text-anchor="middle" fill="#e8d5b0" font-size="22" font-weight="700">0</text>
+          </g>
+          <!-- Celda activa -->
+          <g transform="translate(204, 72)">
+            <rect width="56" height="56" fill="#c0392b" stroke="#c0392b"/>
+            <text x="28" y="38" text-anchor="middle" fill="white" font-size="22" font-weight="700">1</text>
+          </g>
+          <g transform="translate(262, 72)">
+            <rect width="56" height="56" fill="#1e1810" stroke="#3a3020"/>
+            <text x="28" y="38" text-anchor="middle" fill="#e8d5b0" font-size="22" font-weight="700">1</text>
+          </g>
+          <g transform="translate(320, 72)">
+            <rect width="56" height="56" fill="#1e1810" stroke="#3a3020"/>
+            <text x="28" y="38" text-anchor="middle" fill="#e8d5b0" font-size="22" font-weight="700">0</text>
+          </g>
+          <g transform="translate(378, 72)">
+            <rect width="56" height="56" fill="#1e1810" stroke="#3a3020"/>
+            <text x="28" y="38" text-anchor="middle" fill="#e8d5b0" font-size="22" font-weight="700">0</text>
+          </g>
+          <g transform="translate(436, 72)">
+            <rect width="56" height="56" fill="#11100d" stroke="#3a3020"/>
+            <text x="28" y="36" text-anchor="middle" fill="#4a4030" font-size="20">…</text>
+          </g>
+        </g>
+
+        <!-- Flecha cabezal hacia abajo -->
+        <line x1="232" y1="40" x2="232" y2="70" stroke="#b8860b" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="232" y="30" text-anchor="middle" fill="#b8860b" font-size="11" letter-spacing="1">CABEZAL</text>
+        <defs>
+          <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L6,3 z" fill="#b8860b"/>
+          </marker>
+        </defs>
+
+        <!-- Caja de estado -->
+        <rect x="560" y="72" width="170" height="100" rx="2" fill="#1e1810" stroke="#2c7873" stroke-width="2"/>
+        <text x="645" y="100" text-anchor="middle" fill="#2c7873" font-size="10" letter-spacing="2">UNIDAD DE CONTROL</text>
+        <text x="645" y="124" text-anchor="middle" fill="#e8d5b0" font-size="14" font-weight="700">Estado actual: q₁</text>
+        <text x="645" y="148" text-anchor="middle" fill="#b8a890" font-size="11">Lee: 1 → Escribe: 0</text>
+        <text x="645" y="166" text-anchor="middle" fill="#b8a890" font-size="11">Mueve: DERECHA → q₂</text>
+
+        <!-- Línea control - cabezal -->
+        <line x1="560" y1="122" x2="288" y2="122" stroke="#2c7873" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <polygon points="290,117 278,122 290,127" fill="#2c7873"/>
+
+        <!-- Movimiento izq/derecha -->
+        <text x="30" y="200" fill="#b8860b" font-size="11" letter-spacing="1">◀ IZQ.</text>
+        <text x="120" y="200" fill="#4a4030" font-size="11" letter-spacing="1">Movimiento del cabezal</text>
+        <text x="400" y="200" fill="#b8860b" font-size="11" letter-spacing="1">DER. ▶</text>
+
+        <!-- Tabla de transicion label -->
+        <text x="560" y="218" fill="#6b5e4e" font-size="10" letter-spacing="1">TABLA DE TRANSICIÓN (δ)</text>
+        <rect x="560" y="224" width="170" height="26" fill="#11100d" stroke="#3a3020"/>
+        <text x="645" y="241" text-anchor="middle" fill="#7a6e5f" font-size="10">δ(q, σ) → (q', σ', D)</text>
+      </svg>
+    </div>
+    <figcaption>▸ La celda en rojo indica la posición actual del cabezal. Las flechas muestran la comunicación entre control y cinta.</figcaption>
+  </figure>
+
+  <!-- ── COMPONENTES FORMALES ── -->
+  <div class="section-rule"><span>§ 3 — Definición formal</span></div>
+  <h2>Componentes formales del modelo</h2>
+  <p>
+    Formalmente, una Máquina de Turing se define como una 7-tupla 
+    <code style="font-family:'JetBrains Mono',monospace; background:var(--aged); padding:2px 6px; font-size:0.9rem;">M = (Q, Σ, Γ, δ, q₀, q_accept, q_reject)</code>. 
+    A continuación describimos cada componente:
+  </p>
+
+  <div class="components-grid">
+    <div class="component-card" data-n="01">
+      <h4>Q — Conjunto de estados</h4>
+      <p>Colección finita y no vacía de estados posibles en los que puede estar el control de la máquina en cualquier momento de la computación.</p>
+    </div>
+    <div class="component-card" data-n="02">
+      <h4>Σ — Alfabeto de entrada</h4>
+      <p>Conjunto de símbolos que pueden aparecer en la entrada inicial de la cinta. El símbolo en blanco (⊔) no pertenece a Σ.</p>
+    </div>
+    <div class="component-card" data-n="03">
+      <h4>Γ — Alfabeto de cinta</h4>
+      <p>Incluye a Σ y además el símbolo blanco ⊔. Es el conjunto de todos los símbolos que la máquina puede leer o escribir en la cinta.</p>
+    </div>
+    <div class="component-card" data-n="04">
+      <h4>δ — Función de transición</h4>
+      <p>Corazón de la máquina. Dado un estado q y un símbolo leído σ, indica el nuevo estado q', el símbolo a escribir y la dirección de movimiento (L/R).</p>
+    </div>
+    <div class="component-card" data-n="05">
+      <h4>q₀ — Estado inicial</h4>
+      <p>Estado desde el que arranca la computación. El cabezal comienza en la celda más a la izquierda de la entrada.</p>
+    </div>
+    <div class="component-card" data-n="06">
+      <h4>q_accept / q_reject — Estados de parada</h4>
+      <p>Estados de aceptación y rechazo. Al alcanzarlos, la máquina detiene su ejecución e indica el resultado de la computación.</p>
+    </div>
+  </div>
+
+  <!-- ── CÓMO FUNCIONA / DEMOSTRACIÓN INTERACTIVA ── -->
+  <div class="section-rule"><span>§ 4 — Funcionamiento paso a paso</span></div>
+  <h2>Cómo funciona: una simulación interactiva</h2>
+  <p>
+    Para ilustrar el funcionamiento estudiamos un ejemplo clásico: una máquina que 
+    <strong>complementa una cadena binaria</strong> (cambia cada <code style="font-family:'JetBrains Mono',monospace;background:var(--aged);padding:1px 5px">1</code> por 
+    <code style="font-family:'JetBrains Mono',monospace;background:var(--aged);padding:1px 5px">0</code> y viceversa) 
+    hasta encontrar el símbolo blanco. Pulsad <strong>Paso</strong> para avanzar la ejecución:
+  </p>
+
+  <div class="tape-container">
+    <div class="tape-title">
+      <span>Simulador interactivo — Complemento binario</span>
+      <span id="step-counter" style="color:#b8860b;font-size:12px;">Paso 0</span>
+    </div>
+    <div class="tape-inner">
+      <div class="tape-label">CINTA:</div>
+      <div class="tape-row" id="tape-row"></div>
+      <div class="tape-controls">
+        <button class="tape-btn" onclick="stepTape()">▶ Paso</button>
+        <button class="tape-btn" onclick="runAll()">⚡ Ejecutar todo</button>
+        <button class="tape-btn" onclick="resetTape()">↺ Reiniciar</button>
+        <span class="tape-status" id="tape-status">Estado: q₀ (inicio)</span>
+      </div>
+    </div>
+    <div class="tape-caption">▸ La celda roja es la posición del cabezal. La máquina complementa la cadena de entrada "1 0 1 1 0".</div>
+  </div>
+
+  <h3>El proceso en detalle</h3>
+  <p>En cada ciclo de operación, la máquina lleva a cabo tres acciones elementales:</p>
+  <ol class="blog-ol">
+    <li><strong>Leer:</strong> el cabezal lee el símbolo que hay en la celda actual de la cinta.</li>
+    <li><strong>Transicionar:</strong> consulta la función δ con el estado actual y el símbolo leído. Obtiene el nuevo estado, el símbolo que debe escribir y la dirección de desplazamiento.</li>
+    <li><strong>Escribir y moverse:</strong> escribe el nuevo símbolo en la celda y desplaza el cabezal una posición a la izquierda o a la derecha.</li>
+  </ol>
+  <p>
+    Este proceso se repite hasta que se alcanza <em>q_accept</em> o <em>q_reject</em>. 
+    Si la máquina nunca alcanza ninguno de los dos, se dice que <strong>bucla</strong> 
+    (loop infinito), lo que está en el corazón del famoso <em>Problema de la Parada</em>.
+  </p>
+
+  <!-- ── VARIANTES ── -->
+  <div class="section-rule"><span>§ 5 — Variantes y extensiones</span></div>
+  <h2>Variantes del modelo</h2>
+  <p>
+    Desde el modelo original se han propuesto numerosas variantes. Todas ellas son 
+    equivalentes en poder computacional —un resultado notable— pero difieren en 
+    conveniencia descriptiva:
+  </p>
+  <ul class="blog-list">
+    <li><strong>Máquina de Turing Multihilo:</strong> dispone de varias cintas simultáneas, lo que facilita la descripción de algoritmos, aunque no aumenta la clase de problemas resolubles.</li>
+    <li><strong>Máquina de Turing No Determinista (MTND):</strong> en cada paso puede seguir varios caminos de ejecución en paralelo. Central en la definición de la clase de complejidad NP.</li>
+    <li><strong>Máquina de Turing Universal (MTU):</strong> puede simular cualquier otra Máquina de Turing a partir de su descripción codificada. Es el antecedente teórico de los ordenadores de propósito general.</li>
+    <li><strong>Máquina de Turing Probabilística:</strong> en cada paso elige aleatoriamente entre transiciones. Relacionada con las clases de complejidad BPP y PP.</li>
+    <li><strong>Máquina de Turing de Oráculo:</strong> tiene acceso a una caja negra que responde preguntas en un paso. Permite razonar sobre computación relativa.</li>
+  </ul>
+
+  <!-- ── TESIS DE CHURCH-TURING ── -->
+  <div class="section-rule"><span>§ 6 — Tesis de Church-Turing</span></div>
+  <h2>La Tesis de Church-Turing</h2>
+  <p>
+    De forma independiente y casi simultánea, Alonzo Church formalizó el cómputo 
+    mediante el <em>cálculo lambda</em>. Ambos modelos resultaron ser equivalentes, 
+    lo que llevó a enunciar la célebre <strong>Tesis de Church-Turing</strong>:
+  </p>
+  <blockquote class="pullquote" style="font-size:1.3rem;">
+    Todo proceso que intuitivamente consideramos "computable" puede ser realizado 
+    por alguna Máquina de Turing.
+    <cite>— Tesis de Church-Turing (enunciado informal)</cite>
+  </blockquote>
+  <p>
+    Esta tesis no es un teorema demostrable: es una hipótesis filosófico-matemática 
+    que hoy prácticamente nadie cuestiona. Su importancia radica en que fija los 
+    límites de lo computable. Cualquier lenguaje de programación moderno —Python, 
+    Java, C++— es, en esencia, Turing-completo: puede computar exactamente lo mismo 
+    que una Máquina de Turing.
+  </p>
+
+  <!-- ── PROBLEMA DE LA PARADA ── -->
+  <div class="section-rule"><span>§ 7 — El Problema de la Parada</span></div>
+  <h2>El Problema de la Parada</h2>
+  <p>
+    Uno de los resultados más impactantes derivados del modelo es la demostración 
+    de que el <strong>Problema de la Parada</strong> (<em>Halting Problem</em>) es 
+    <em>indecidible</em>: no existe ninguna Máquina de Turing que pueda determinar, 
+    para <em>cualquier</em> programa y cualquier entrada, si ese programa terminará 
+    su ejecución o correrá indefinidamente.
+  </p>
+  <p>
+    Turing lo demostró en 1936 mediante un argumento diagonal de diagonalización 
+    similar al de Cantor. Este resultado tiene consecuencias prácticas concretas: 
+    nos dice que ciertos problemas de análisis de software son irresolubles en 
+    principio, no sólo en la práctica.
+  </p>
+
+  <!-- ── RELEVANCIA HOY ── -->
+  <div class="section-rule"><span>§ 8 — Relevancia actual</span></div>
+  <h2>¿Por qué sigue siendo relevante hoy?</h2>
+  <p>
+    Podríamos pensar que un modelo de 1936 con cinta infinita y cabezal mecánico 
+    es una curiosidad histórica. Sin embargo, la Máquina de Turing permanece en 
+    el centro de la computación teórica por varias razones:
+  </p>
+  <ul class="blog-list">
+    <li>Define la frontera entre lo <strong>computable</strong> y lo <strong>no computable</strong>, un límite que ningún avance tecnológico puede traspasar.</li>
+    <li>Es la base de la <strong>teoría de complejidad computacional</strong>: las clases P, NP, PSPACE y EXPTIME se definen en función de los recursos (tiempo, espacio) que consume una MT.</li>
+    <li>El concepto de <strong>Máquina de Turing Universal</strong> es el precursor intelectual de los procesadores modernos y la arquitectura de von Neumann.</li>
+    <li>En inteligencia artificial, los debates sobre <em>qué puede aprender un algoritmo</em> conectan directamente con las nociones de computabilidad de Turing.</li>
+  </ul>
+
+  <div class="ornament">✦ ✦ ✦</div>
+
+  <!-- ── OPINIÓN PERSONAL ── -->
+  <div class="opinion-box">
+    <p>
+      Tras estudiar en profundidad la Máquina de Turing, nos ha sorprendido 
+      la elegancia radical del modelo. Con apenas siete elementos formales y 
+      reglas tan simples como "lee un símbolo, escribe otro, muévete", Turing 
+      capturó la esencia de cualquier proceso algorítmico posible.
+    </p>
+    <p>
+      Lo que más nos ha impresionado es la demostración de indecidibilidad del 
+      Problema de la Parada. El hecho de que existan preguntas <em>legítimas</em> 
+      que ningún ordenador podrá responder jamás —sin importar la velocidad o la 
+      memoria— nos obliga a ser más humildes sobre los límites de la automatización.
+    </p>
+    <p>
+      En definitiva, creemos que este tema debería ser de lectura obligatoria para 
+      cualquier persona que estudie o trabaje con software. No porque vayamos a 
+      diseñar Máquinas de Turing a diario, sino porque entender sus límites nos 
+      hace mejores ingenieros y pensadores computacionales.
+    </p>
+  </div>
+
+  <!-- ── ENLACES ── -->
+  <h3>Para saber más</h3>
+  <ul class="blog-list">
+    <li>
+      <a href="https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf" target="_blank" rel="noopener" style="color:var(--accent2)">
+        Artículo original de Turing (1936) — University of Virginia
+      </a>
+    </li>
+    <li>
+      <a href="https://plato.stanford.edu/entries/turing-machine/" target="_blank" rel="noopener" style="color:var(--accent2)">
+        Stanford Encyclopedia of Philosophy — Turing Machines
+      </a>
+    </li>
+    <li>
+      <a href="https://turingmachinesimulator.com/" target="_blank" rel="noopener" style="color:var(--accent2)">
+        Turing Machine Simulator — simulador online interactivo
+      </a>
+    </li>
+  </ul>
+
+  <!-- ── REFERENCIAS ── -->
+  <div class="references">
+    <h2>Citas Bibliográficas</h2>
+    <ol>
+      <li>
+        Turing, A. M. (1936). On Computable Numbers, with an Application to the Entscheidungsproblem. 
+        <em>Proceedings of the London Mathematical Society</em>, s2-42(1), 230–265. 
+        <a href="https://doi.org/10.1112/plms/s2-42.1.230" target="_blank" rel="noopener">https://doi.org/10.1112/plms/s2-42.1.230</a>
+      </li>
+      <li>
+        Sipser, M. (2012). <em>Introduction to the Theory of Computation</em> (3.ª ed.). Cengage Learning. 
+        ISBN: 978-1-133-18779-0.
+      </li>
+      <li>
+        Copeland, B. J. (2023). Turing Machines. En E. N. Zalta (Ed.), <em>The Stanford Encyclopedia of Philosophy</em>. 
+        <a href="https://plato.stanford.edu/entries/turing-machine/" target="_blank" rel="noopener">https://plato.stanford.edu/entries/turing-machine/</a>
+      </li>
+    </ol>
+  </div>
+
+</article>
+</div>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-logo">Blog Competencia 6</div>
+  <p>© 2026— Maquina De Turing • Jaime Salvador Rodriguez Hernandez</p>
+</footer>
+
+<!-- ══════════════ JS CINTA INTERACTIVA ══════════════ -->
+<script>
+const INPUT = ['1','0','1','1','0'];
+const BLANK = '⊔';
+
+let tape = [...INPUT, BLANK, BLANK];
+let head = 0;
+let state = 'q0';
+let stepNum = 0;
+let done = false;
+
+const stateMsgs = {
+  q0: 'q₀ (inicio)',
+  qc: 'qc (complementando)',
+  qa: 'q_accept ✓'
+};
+
+function delta(q, sym) {
+  if (q === 'q0') {
+    if (sym === '0') return { write:'1', move:+1, next:'qc' };
+    if (sym === '1') return { write:'0', move:+1, next:'qc' };
+    if (sym === BLANK) return { write:BLANK, move:0, next:'qa' };
+  }
+  if (q === 'qc') {
+    if (sym === '0') return { write:'1', move:+1, next:'qc' };
+    if (sym === '1') return { write:'0', move:+1, next:'qc' };
+    if (sym === BLANK) return { write:BLANK, move:0, next:'qa' };
+  }
+  return null;
+}
+
+function renderTape() {
+  const row = document.getElementById('tape-row');
+  row.innerHTML = '';
+  const start = Math.max(0, head - 2);
+  const end = Math.min(tape.length + 2, head + 8);
+  for (let i = start; i < end; i++) {
+    const sym = tape[i] ?? BLANK;
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (i === head ? ' active head' : '');
+    cell.textContent = sym;
+    row.appendChild(cell);
+  }
+  document.getElementById('tape-status').textContent = 'Estado: ' + (stateMsgs[state] || state);
+  document.getElementById('step-counter').textContent = 'Paso ' + stepNum;
+}
+
+function stepTape() {
+  if (done) return;
+  const sym = tape[head] ?? BLANK;
+  const tr = delta(state, sym);
+  if (!tr) { done = true; renderTape(); return; }
+  tape[head] = tr.write;
+  state = tr.next;
+  if (state === 'qa') { done = true; renderTape(); return; }
+  head += tr.move;
+  if (head >= tape.length) tape.push(BLANK);
+  stepNum++;
+  renderTape();
+}
+
+function runAll() {
+  const id = setInterval(() => {
+    if (done) { clearInterval(id); return; }
+    stepTape();
+  }, 350);
+}
+
+function resetTape() {
+  tape = [...INPUT, BLANK, BLANK];
+  head = 0; state = 'q0'; stepNum = 0; done = false;
+  renderTape();
+}
+
+renderTape();
+</script>
+</body>
+</html>
